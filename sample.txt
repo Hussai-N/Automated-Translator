@@ -1,0 +1,9 @@
+Hello every one this is my new project which is based on the combination of Ansible ,Terraform, AWS cloud front
+it is basically a translator webpage which uses terraform to create the necessary services and uses ansible to configure the api url and hosting it as a static website in cloudfront
+now im show the code...
+
+this is the output..
+
+ans also it transcribes the voice into text..
+
+thank you..

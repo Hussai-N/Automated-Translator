@@ -1,0 +1,5 @@
+aws_access_key: "AKIAQXUIXYNVNNH5GTOJ"
+aws_secret_key: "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"
+aws_region: "us-east-1"
+s3_bucket: "my-unique-chatbot-bucket-001"
+api_url: "https://1sibhgbx7i.execute-api.us-east-1.amazonaws.com/chat"

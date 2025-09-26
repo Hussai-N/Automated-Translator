@@ -1,0 +1,69 @@
+---
+- name: Deploy Chatbot Website
+  hosts: localhost
+  gather_facts: yes
+  collections:
+    - amazon.aws
+    - community.aws
+
+  vars_files:
+    - vars.yml
+
+  tasks:
+    - name: Load environment variables (debug)
+      ansible.builtin.debug:
+        msg: "Loaded vars from vars.yml"
+
+    - name: Ensure S3 bucket exists
+      amazon.aws.s3_bucket:
+        name: "{{ s3_bucket }}"
+        state: present
+        region: "{{ aws_region }}"
+        aws_access_key: "{{ aws_access_key }}"
+        aws_secret_key: "{{ aws_secret_key }}"
+        delete_public_access: true
+
+    - name: Enable static website hosting on S3 bucket
+      community.aws.s3_website:
+        name: "{{ s3_bucket }}"
+        state: present
+        suffix: index.html
+        error_key: index.html
+        region: "{{ aws_region }}"
+        aws_access_key: "{{ aws_access_key }}"
+        aws_secret_key: "{{ aws_secret_key }}"
+
+    - name: Set bucket policy for public read access
+      amazon.aws.s3_bucket:
+        name: "{{ s3_bucket }}"
+        policy:
+          Version: "2012-10-17"
+          Statement:
+            - Sid: "PublicReadGetObject"
+              Effect: "Allow"
+              Principal: "*"
+              Action: "s3:GetObject"
+              Resource: "arn:aws:s3:::{{ s3_bucket }}/*"
+        state: present
+        region: "{{ aws_region }}"
+        aws_access_key: "{{ aws_access_key }}"
+        aws_secret_key: "{{ aws_secret_key }}"
+
+    - name: Template chat.js with API URL
+      ansible.builtin.template:
+        src: chat.js.j2
+        dest: ./chat.js
+
+    - name: Upload website files to S3
+      amazon.aws.s3_object:
+        bucket: "{{ s3_bucket }}"
+        object: "{{ item }}"
+        src: "../website/{{ item }}"
+        mode: put
+        region: "{{ aws_region }}"
+        aws_access_key: "{{ aws_access_key }}"
+        aws_secret_key: "{{ aws_secret_key }}"
+      loop:
+        - index.html
+        - chat.js
+        - style.css
